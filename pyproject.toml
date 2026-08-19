@@ -1,0 +1,9 @@
+[project]
+name = "restaurant-recommendation"
+version = "0.1.0"
+description = "AI-powered restaurant recommendations with Groq"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

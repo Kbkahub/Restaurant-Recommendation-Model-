@@ -1,0 +1,152 @@
+[
+  {
+    "restaurant_id": "r_1",
+    "name": "Trattoria Milano",
+    "location": "Indiranagar",
+    "cuisine": "Italian, Pizza",
+    "rating": 4.5,
+    "cost_for_two": 1200,
+    "budget_band": "medium",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_2",
+    "name": "Pasta Place",
+    "location": "Koramangala",
+    "cuisine": "Italian",
+    "rating": 4.2,
+    "cost_for_two": 900,
+    "budget_band": "medium",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_3",
+    "name": "Dragon Bowl",
+    "location": "Koramangala",
+    "cuisine": "Chinese",
+    "rating": 4.0,
+    "cost_for_two": 600,
+    "budget_band": "medium",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_4",
+    "name": "Budget Bites",
+    "location": "BTM",
+    "cuisine": "North Indian",
+    "rating": 3.2,
+    "cost_for_two": 300,
+    "budget_band": "low",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_5",
+    "name": "Luxury Italian",
+    "location": "Indiranagar",
+    "cuisine": "Italian",
+    "rating": 4.8,
+    "cost_for_two": 2500,
+    "budget_band": "high",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_6",
+    "name": "Delhi Dhaba",
+    "location": "Connaught Place",
+    "cuisine": "North Indian",
+    "rating": 4.1,
+    "cost_for_two": 800,
+    "budget_band": "medium",
+    "city": "Delhi"
+  },
+  {
+    "restaurant_id": "r_7",
+    "name": "No Rating Cafe",
+    "location": "Indiranagar",
+    "cuisine": "Cafe",
+    "rating": null,
+    "cost_for_two": 400,
+    "budget_band": "low",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_8",
+    "name": "Seaside Sushi",
+    "location": "Whitefield",
+    "cuisine": "Japanese, Sushi",
+    "rating": 4.6,
+    "cost_for_two": 1800,
+    "budget_band": "high",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_9",
+    "name": "Punjabi Junction",
+    "location": "HSR",
+    "cuisine": "North Indian, Punjabi",
+    "rating": 4.3,
+    "cost_for_two": 1100,
+    "budget_band": "medium",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_10",
+    "name": "Taco Truck",
+    "location": "Koramangala",
+    "cuisine": "Mexican",
+    "rating": 3.9,
+    "cost_for_two": 450,
+    "budget_band": "low",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_11",
+    "name": "Chaat Corner",
+    "location": "Jayanagar",
+    "cuisine": "Street Food",
+    "rating": 4.0,
+    "cost_for_two": 250,
+    "budget_band": "low",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_12",
+    "name": "The French Table",
+    "location": "MG Road",
+    "cuisine": "French, Continental",
+    "rating": 4.7,
+    "cost_for_two": 3200,
+    "budget_band": "high",
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_13",
+    "name": "Karim's",
+    "location": "Jama Masjid",
+    "cuisine": "Mughlai, North Indian",
+    "rating": 4.4,
+    "cost_for_two": 900,
+    "budget_band": "medium",
+    "city": "Delhi"
+  },
+  {
+    "restaurant_id": "r_14",
+    "name": "Price Unknown Bistro",
+    "location": "Indiranagar",
+    "cuisine": "Italian",
+    "rating": 4.1,
+    "cost_for_two": null,
+    "budget_band": null,
+    "city": "Bangalore"
+  },
+  {
+    "restaurant_id": "r_15",
+    "name": "Family Garden",
+    "location": "HSR",
+    "cuisine": "Italian, Continental",
+    "rating": 4.4,
+    "cost_for_two": 1400,
+    "budget_band": "medium",
+    "city": "Bangalore"
+  }
+]

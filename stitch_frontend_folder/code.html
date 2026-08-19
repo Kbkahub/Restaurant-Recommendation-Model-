@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Table &amp; Taste - Discover</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;family=Source+Sans+3:ital,wght@0,200..900;1,200..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#4b4640",
+                        "secondary-container": "#fed255",
+                        "on-secondary-fixed": "#241a00",
+                        "on-secondary-fixed-variant": "#584400",
+                        "on-tertiary-fixed": "#1f1b16",
+                        "on-surface": "#1e1b19",
+                        "on-primary-fixed-variant": "#802a10",
+                        "inverse-primary": "#ffb5a0",
+                        "primary-fixed-dim": "#ffb5a0",
+                        "on-primary-fixed": "#3b0900",
+                        "secondary": "#755b00",
+                        "on-primary-container": "#fffbff",
+                        "primary-fixed": "#ffdbd1",
+                        "on-primary": "#ffffff",
+                        "primary": "#9c3e23",
+                        "inverse-surface": "#33302d",
+                        "on-secondary-container": "#735a00",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#faf2ee",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed": "#ffe08e",
+                        "on-background": "#1e1b19",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#7a746c",
+                        "tertiary-fixed-dim": "#cdc5bd",
+                        "surface-dim": "#e0d8d5",
+                        "surface-bright": "#fff8f5",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#ecc246",
+                        "surface-variant": "#e9e1dd",
+                        "on-surface-variant": "#56423d",
+                        "on-tertiary-container": "#fffbff",
+                        "surface-container-highest": "#e9e1dd",
+                        "background": "#fff8f5",
+                        "primary-container": "#bc5638",
+                        "surface-tint": "#9f4125",
+                        "outline": "#89726c",
+                        "tertiary": "#615b54",
+                        "surface-container-high": "#eee7e3",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-fixed": "#eae1d8",
+                        "surface-container": "#f4ece8",
+                        "surface": "#fff8f5",
+                        "inverse-on-surface": "#f7efeb",
+                        "outline-variant": "#ddc0b9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "section-gap": "80px",
+                        "gutter": "24px",
+                        "stack-sm": "8px",
+                        "stack-lg": "32px",
+                        "stack-md": "16px",
+                        "margin-mobile": "20px",
+                        "container-max": "1280px",
+                        "margin-desktop": "64px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Playfair Display"],
+                        "headline-sm": ["Playfair Display"],
+                        "body-md": ["\"Source Sans 3\""],
+                        "label-md": ["\"Source Sans 3\""],
+                        "headline-md": ["Playfair Display"],
+                        "label-sm": ["\"Source Sans 3\""],
+                        "display-lg-mobile": ["Playfair Display"],
+                        "body-lg": ["\"Source Sans 3\""]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "600" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #F6F0E8; /* Custom override to match prompt strictly despite tailwind config */
+        }
+        .soft-shadow {
+            box-shadow: 0px 4px 20px rgba(28, 25, 23, 0.06);
+        }
+        /* Custom range slider styling */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #C45C3E;
+            cursor: pointer;
+            margin-top: -6px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #ddc0b9;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="text-on-surface antialiased min-h-screen flex flex-col font-body-md text-body-md">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest docked full-width top-0 sticky border-b border-outline-variant/30 z-50">
+<div class="flex justify-between items-center w-full px-margin-desktop py-4 max-w-container-max mx-auto">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+<div class="flex items-baseline gap-3">
+<span class="font-display-lg text-headline-md text-primary italic font-bold">Table &amp; Taste</span>
+<span class="hidden md:inline font-body-md text-body-md text-on-surface-variant">Ranked from real restaurants, explained by AI</span>
+</div>
+</div>
+<nav class="hidden md:flex gap-8 items-center">
+<a class="font-label-md text-label-md text-primary font-bold border-b-2 border-primary pb-1" href="#">Discover</a>
+<a class="font-label-md text-label-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Guides</a>
+<a class="font-label-md text-label-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Editorial</a>
+</nav>
+<div class="flex items-center gap-6">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">How it works</a>
+<button class="font-label-md text-label-md text-primary font-bold hover:opacity-80 transition-opacity">Sign In</button>
+</div>
+</div>
+</header>
+<!-- Step Strip -->
+<div class="bg-surface-container w-full border-b border-outline-variant/30 py-3">
+<div class="max-w-[1120px] mx-auto px-margin-desktop flex items-center justify-center md:justify-start gap-4 md:gap-12 font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold">1</span>
+<span>Filter</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-sm">arrow_forward</span>
+<div class="flex items-center gap-2 text-primary font-bold">
+<span class="w-5 h-5 rounded-full border border-primary flex items-center justify-center">2</span>
+<span>Rank with AI</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-sm">arrow_forward</span>
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full border border-outline-variant flex items-center justify-center text-outline-variant">3</span>
+<span>Explain</span>
+</div>
+</div>
+</div>
+<!-- Main Two-Column Layout -->
+<main class="flex-grow max-w-[1120px] mx-auto w-full px-margin-desktop py-stack-lg flex flex-col md:flex-row gap-section-gap relative">
+<!-- Left Column (Sticky Sidebar) -->
+<aside class="w-full md:w-[360px] flex-shrink-0">
+<div class="sticky top-32 bg-surface-container-lowest rounded-xl p-6 soft-shadow flex flex-col gap-6 border border-outline-variant/30">
+<h2 class="font-headline-sm text-headline-sm text-on-surface border-b border-outline-variant/30 pb-4">Find a table</h2>
+<!-- Location -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface">Location</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">location_on</span>
+<input class="w-full pl-10 pr-4 py-2 border border-outline-variant rounded-md font-body-md text-body-md focus:border-primary focus:ring-1 focus:ring-primary transition-colors bg-surface-container-lowest text-on-surface" type="text" value="Bangalore"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline cursor-pointer">arrow_drop_down</span>
+</div>
+</div>
+<!-- Cuisine -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface flex justify-between items-end">
+                        Cuisine
+                        <span class="font-label-sm text-label-sm text-tertiary font-normal normal-case tracking-normal">Leave empty for any cuisine</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">restaurant_menu</span>
+<input class="w-full pl-10 pr-4 py-2 border border-outline-variant rounded-md font-body-md text-body-md focus:border-primary focus:ring-1 focus:ring-primary transition-colors bg-surface-container-lowest text-on-surface" type="text" value="Italian"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline cursor-pointer">arrow_drop_down</span>
+</div>
+</div>
+<!-- Budget -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface">Budget</label>
+<div class="flex rounded-md border border-outline-variant overflow-hidden">
+<button class="flex-1 py-2 text-center font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-variant transition-colors border-r border-outline-variant">Low</button>
+<button class="flex-1 py-2 text-center font-label-sm text-label-sm bg-primary/10 text-primary font-bold border-r border-outline-variant">Medium</button>
+<button class="flex-1 py-2 text-center font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-variant transition-colors">High</button>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-normal">Medium ≈ ₹501–₹1,500 for two</span>
+</div>
+<!-- Min Rating -->
+<div class="flex flex-col gap-4">
+<div class="flex justify-between items-center">
+<label class="font-label-md text-label-md text-on-surface">Minimum Rating</label>
+<div class="flex items-center gap-1 text-[#C9A227]">
+<span class="font-label-md text-label-md text-on-surface mr-1">4.0</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+<input class="w-full appearance-none bg-transparent" max="5" min="3" step="0.1" type="range" value="4.0"/>
+</div>
+<!-- Additional Prefs -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface flex justify-between items-end">
+                        Additional Preferences
+                        <span class="font-label-sm text-label-sm text-tertiary font-normal tracking-normal">42/500</span>
+</label>
+<textarea class="w-full p-3 border border-outline-variant rounded-md font-body-md text-body-md focus:border-primary focus:ring-1 focus:ring-primary transition-colors bg-surface-container-lowest text-on-surface resize-none" rows="3">family-friendly, outdoor seating</textarea>
+</div>
+<!-- Primary Button -->
+<button class="w-full bg-[#C45C3E] text-white font-label-md text-label-md py-3 rounded-md hover:opacity-90 transition-opacity font-bold mt-2">
+                    Get recommendations
+                </button>
+<!-- Meta Footer -->
+<div class="text-center font-label-sm text-label-sm text-tertiary font-normal border-t border-outline-variant/30 pt-4 mt-2">
+                    24 candidates · filters: location, cuisine, rating, budget
+                </div>
+</div>
+</aside>
+<!-- Right Column (Results) -->
+<section class="flex-1 flex flex-col gap-stack-lg min-w-0">
+<!-- Pull-quote banner -->
+<div class="bg-surface-container-lowest rounded-xl p-8 soft-shadow border-l-4 border-[#C45C3E]">
+<p class="font-headline-md text-headline-md text-on-surface italic font-medium">
+                    "These Italian spots in Bangalore balance quality and mid-range pricing."
+                </p>
+</div>
+<!-- Results List -->
+<div class="flex flex-col gap-stack-md">
+<!-- Card 1 (Visually Prominent) -->
+<article class="bg-surface-container-lowest rounded-xl p-6 soft-shadow border border-outline-variant/20 relative hover:border-[#C45C3E] transition-colors cursor-pointer flex flex-col gap-4">
+<div class="absolute -left-3 -top-3 w-8 h-8 rounded-full bg-[#C45C3E] text-white flex items-center justify-center font-label-md font-bold z-10 soft-shadow">
+                        #1
+                    </div>
+<div class="flex justify-between items-start gap-4">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">Trattoria Milano <span class="text-tertiary font-body-md font-normal">(Indiranagar)</span></h3>
+<div class="flex items-center gap-2 flex-wrap font-label-sm text-label-sm text-tertiary">
+<span class="bg-[#F6F0E8] px-3 py-1 rounded-full text-[#716B64]">Italian, Pizza</span>
+<span>•</span>
+<div class="flex items-center gap-1 text-[#C9A227]">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-on-surface font-bold">4.5</span>
+</div>
+<span>•</span>
+<span>₹1,200 for two</span>
+</div>
+</div>
+<button class="text-tertiary hover:text-primary transition-colors">
+<span class="material-symbols-outlined">bookmark_border</span>
+</button>
+</div>
+<div class="bg-surface-container-low rounded-lg p-4 mt-2">
+<div class="flex gap-2 items-start">
+<span class="material-symbols-outlined text-primary mt-1 text-xl">auto_awesome</span>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+<strong class="text-on-surface font-semibold">Why this fits:</strong> Highly rated Italian restaurant within your medium budget, suitable for families and outdoor seating.
+                            </p>
+</div>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 soft-shadow border border-outline-variant/20 relative hover:border-[#C45C3E] transition-colors cursor-pointer flex flex-col gap-4">
+<div class="absolute -left-3 -top-3 w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant text-on-surface flex items-center justify-center font-label-md font-bold z-10">
+                        #2
+                    </div>
+<div class="flex justify-between items-start gap-4">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">Family Garden <span class="text-tertiary font-body-md font-normal">(HSR)</span></h3>
+<div class="flex items-center gap-2 flex-wrap font-label-sm text-label-sm text-tertiary">
+<span class="bg-[#F6F0E8] px-3 py-1 rounded-full text-[#716B64]">Italian, Continental</span>
+<span>•</span>
+<div class="flex items-center gap-1 text-[#C9A227]">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-on-surface font-bold">4.4</span>
+</div>
+<span>•</span>
+<span>₹1,400 for two</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-lg p-4 mt-2">
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+<strong class="text-on-surface font-semibold">Why this fits:</strong> Strong ratings and a mid-range bill; explanations mention a quieter, family-friendly room.
+                        </p>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 soft-shadow border border-outline-variant/20 relative hover:border-[#C45C3E] transition-colors cursor-pointer flex flex-col gap-4">
+<div class="absolute -left-3 -top-3 w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant text-on-surface flex items-center justify-center font-label-md font-bold z-10">
+                        #3
+                    </div>
+<div class="flex justify-between items-start gap-4">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">Pasta Place <span class="text-tertiary font-body-md font-normal">(Koramangala)</span></h3>
+<div class="flex items-center gap-2 flex-wrap font-label-sm text-label-sm text-tertiary">
+<span class="bg-[#F6F0E8] px-3 py-1 rounded-full text-[#716B64]">Italian</span>
+<span>•</span>
+<div class="flex items-center gap-1 text-[#C9A227]">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-on-surface font-bold">4.2</span>
+</div>
+<span>•</span>
+<span>₹900 for two</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-lg p-4 mt-2">
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+<strong class="text-on-surface font-semibold">Why this fits:</strong> Fits Italian + medium budget; slightly more casual than the top pick.
+                        </p>
+</div>
+</article>
+<!-- Card 4 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 soft-shadow border border-outline-variant/20 relative hover:border-[#C45C3E] transition-colors cursor-pointer flex flex-col gap-4">
+<div class="absolute -left-3 -top-3 w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant text-on-surface flex items-center justify-center font-label-md font-bold z-10">
+                        #4
+                    </div>
+<div class="flex justify-between items-start gap-4">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">Price Unknown Bistro <span class="text-tertiary font-body-md font-normal">(Indiranagar)</span></h3>
+<div class="flex items-center gap-2 flex-wrap font-label-sm text-label-sm text-tertiary">
+<span class="bg-[#F6F0E8] px-3 py-1 rounded-full text-[#716B64]">Italian</span>
+<span>•</span>
+<div class="flex items-center gap-1 text-[#C9A227]">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-on-surface font-bold">4.1</span>
+</div>
+<span>•</span>
+<span class="italic">Price not available</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-lg p-4 mt-2">
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+<strong class="text-on-surface font-semibold">Why this fits:</strong> Local favorite with consistent quality in the Italian category.
+                        </p>
+</div>
+</article>
+</div>
+<!-- Results Footer -->
+<div class="text-center font-label-sm text-label-sm text-tertiary mt-8 border-t border-outline-variant/30 pt-8 pb-12 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">info</span>
+                Grounded in Zomato data · 24 restaurants considered · AI ranked these four.
+            </div>
+</section>
+</main>
+</body></html>
