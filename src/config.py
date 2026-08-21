@@ -36,7 +36,8 @@ class Settings(BaseSettings):
         description="Groq API key from https://console.groq.com/keys",
     )
     groq_model: str = Field(
-        default="llama-3.3-70b-versatile",
+        # llama-3.3-70b-versatile was shut down by Groq on 2026-08-16 (HTTP 404).
+        default="openai/gpt-oss-120b",
         validation_alias="GROQ_MODEL",
     )
     hf_dataset_name: str = Field(

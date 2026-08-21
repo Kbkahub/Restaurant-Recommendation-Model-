@@ -153,7 +153,8 @@ class GroqClient:
                 raise GroqModelError(
                     f"Invalid or unavailable Groq model '{self._model}'. "
                     "Set GROQ_MODEL to a valid ID such as "
-                    "llama-3.3-70b-versatile or llama-3.1-8b-instant."
+                    "openai/gpt-oss-120b or openai/gpt-oss-20b "
+                    "(see https://console.groq.com/docs/models)."
                 ) from exc
             # GQ-16: some models may reject response_format — retry once without it.
             if (

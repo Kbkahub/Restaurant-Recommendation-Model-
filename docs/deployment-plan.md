@@ -63,7 +63,7 @@ Do **not** commit `.env` files. Secrets live only in Railway / Vercel dashboards
 | Variable | Required | Example / notes |
 |----------|----------|-----------------|
 | `GROQ_API_KEY` | Yes | From Groq Console |
-| `GROQ_MODEL` | No | `llama-3.3-70b-versatile` (default) |
+| `GROQ_MODEL` | No | `openai/gpt-oss-120b` (default; replaces retired `llama-3.3-70b-versatile`) |
 | `HF_DATASET_NAME` | No | `ManikaSaini/zomato-restaurant-recommendation` |
 | `MAX_CANDIDATES` | No | `30` |
 | `TOP_K` | No | `5` |

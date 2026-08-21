@@ -221,8 +221,8 @@ User:
 | **Output** | Parsed JSON: ranked list + optional summary |
 | **Provider** | **Groq** — fast hosted inference for open-weight models |
 | **Client** | Official `groq` Python SDK (`Groq` client) |
-| **Default model** | `llama-3.3-70b-versatile` (configurable via `GROQ_MODEL`) |
-| **Alternatives on Groq** | `llama-3.1-8b-instant` (lower latency), `mixtral-8x7b-32768` |
+| **Default model** | `openai/gpt-oss-120b` (configurable via `GROQ_MODEL`) |
+| **Alternatives on Groq** | `openai/gpt-oss-20b` (faster/cheaper), `qwen/qwen3.6-27b` |
 | **Temperature** | Low (0.2–0.4) for consistent ranking |
 | **Retry** | On malformed JSON, retry once with a stricter format reminder |
 
@@ -233,7 +233,7 @@ from groq import Groq
 
 client = Groq(api_key=os.environ["GROQ_API_KEY"])
 response = client.chat.completions.create(
-    model=os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+    model=os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
     messages=[
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
@@ -464,7 +464,7 @@ recommendation-project/
 |----------|---------|---------|
 | `HF_DATASET_NAME` | Hugging Face dataset ID | `ManikaSaini/zomato-restaurant-recommendation` |
 | `GROQ_API_KEY` | Groq API key | *(secret — from [Groq Console](https://console.groq.com/keys))* |
-| `GROQ_MODEL` | Groq model ID | `llama-3.3-70b-versatile` |
+| `GROQ_MODEL` | Groq model ID | `openai/gpt-oss-120b` |
 | `MAX_CANDIDATES` | Max restaurants sent to Groq | `30` |
 | `TOP_K` | Recommendations returned to user | `5` |
 | `DATA_CACHE_PATH` | Local processed dataset path | `data/processed/restaurants.parquet` |
