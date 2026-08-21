@@ -162,7 +162,7 @@ Production layout: FastAPI on Railway, React SPA on Vercel. Config checked into 
 | File | Purpose |
 |------|---------|
 | `Procfile` / `railway.toml` / `nixpacks.toml` | Railway start command, health check, Python-only build |
-| `frontend/vercel.json` | Vercel Vite build + SPA rewrites |
+| `frontend/vercel.json` | Vercel Node.js build (`framework: null`) + SPA rewrites |
 | `.python-version` | Python 3.11 |
 
 Set secrets in the dashboards (not in git):

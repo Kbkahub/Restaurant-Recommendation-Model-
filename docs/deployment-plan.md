@@ -5,7 +5,7 @@ This document describes how to deploy the restaurant recommendation stack:
 | Layer | Platform | Runtime |
 |-------|----------|---------|
 | Backend API | [Railway](https://railway.app) | FastAPI + Uvicorn (`src.api.app:app`) |
-| Frontend | [Vercel](https://vercel.com) | Vite + React (`frontend/`) |
+| Frontend | [Vercel](https://vercel.com) | Node.js build → Vite + React SPA (`frontend/`) |
 
 Local development stays unchanged (`localhost:8000` + `localhost:5173`). Production uses two public URLs that talk to each other over HTTPS.
 
@@ -166,11 +166,14 @@ curl https://<railway-domain>/locations
 
 | Setting | Value |
 |---------|--------|
-| Framework Preset | Vite |
+| Framework Preset | **Other** (Node.js — do not pick Vite/Next) |
 | Root Directory | `frontend` |
+| Install Command | `npm install` |
 | Build Command | `npm run build` |
 | Output Directory | `dist` |
-| Install Command | `npm install` |
+| Node.js Version | 20.x (or leave default; `engines.node` requires `>=20`) |
+
+`frontend/vercel.json` sets `"framework": null` so Vercel uses a plain Node.js install/build pipeline and publishes `dist`.
 
 ### 5.2 Environment variable
 
@@ -289,7 +292,7 @@ These are not required for the first public MVP, but useful next:
 | Item | Why |
 |------|-----|
 | ~~`railway.toml` or `Procfile` in repo~~ | Done — see repo root |
-| ~~`frontend/vercel.json`~~ | Done — Vite build + SPA rewrites |
+| ~~`frontend/vercel.json`~~ | Done — Node.js (`framework: null`) + SPA rewrites |
 | Railway volume for `data/processed` | Faster restarts, less HF dependency |
 | Custom domains | Stable URLs for CORS and marketing |
 | Vercel preview → Railway staging | Safer PR testing |
