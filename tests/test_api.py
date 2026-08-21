@@ -189,12 +189,15 @@ def test_recommendations_truncates_long_extras(client: TestClient, mock_recommen
     assert response.json()["metadata"].get("additional_preferences_truncated") is True
 
 
-def test_store_not_ready_returns_503():
+def test_store_not_ready_health_is_alive_catalog_returns_503():
+    """Railway liveness: /health stays 200 while store is still starting."""
     application = create_app(auto_init=False, cors_origins=[VITE_ORIGIN])
     with TestClient(application) as test_client:
         health = test_client.get("/health")
-        assert health.status_code == 503
-        assert "message" in health.json()["detail"]
+        assert health.status_code == 200
+        body = health.json()
+        assert body["status"] == "starting"
+        assert body["store_loaded"] is False
 
         locations = test_client.get("/locations")
         assert locations.status_code == 503

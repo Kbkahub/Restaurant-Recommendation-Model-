@@ -46,13 +46,21 @@ def _configured_model() -> str | None:
     tags=["meta"],
 )
 def health(request: Request) -> HealthResponse:
-    """Return 200 when the restaurant store is loaded; 503 otherwise."""
+    """
+    Liveness probe for Railway / load balancers.
+
+    Always returns HTTP 200 while the process is up. Readiness is conveyed in the
+    body via ``store_loaded`` / ``status`` so deploys do not fail during dataset ingest.
+    """
     store = getattr(request.app.state, "store", None)
     recommender = getattr(request.app.state, "recommender", None)
     if store is None:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail={"message": "Service initializing. Restaurant data is not loaded yet."},
+        return HealthResponse(
+            status="starting",
+            store_loaded=False,
+            recommender_ready=False,
+            restaurant_count=0,
+            model=_configured_model(),
         )
     return HealthResponse(
         status="ok",

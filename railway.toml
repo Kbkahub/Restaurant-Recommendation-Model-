@@ -4,7 +4,8 @@ builder = "NIXPACKS"
 [deploy]
 startCommand = "uvicorn src.api.app:app --host 0.0.0.0 --port $PORT"
 healthcheckPath = "/health"
-# First boot may download the Hugging Face dataset before /health returns 200.
-healthcheckTimeout = 600
+# /health is a liveness probe (HTTP 200 while the process is up).
+# Dataset ingest continues in the background after the deploy is marked healthy.
+healthcheckTimeout = 120
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 5

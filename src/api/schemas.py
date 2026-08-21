@@ -21,9 +21,9 @@ __all__ = [
 
 
 class HealthResponse(BaseModel):
-    """Payload for GET /health."""
+    """Payload for GET /health (liveness). Readiness is in ``store_loaded``."""
 
-    status: Literal["ok", "unavailable"]
+    status: Literal["ok", "starting", "unavailable"]
     store_loaded: bool
     recommender_ready: bool
     restaurant_count: int = 0

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -15,6 +16,12 @@ from src.api.routes import router
 from src.orchestration.recommender import Recommender
 from src.store.restaurant_store import RestaurantStore
 
+# Ensure deploy logs (Railway) show store/ingest progress.
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    format="%(levelname)s %(name)s: %(message)s",
+    force=True,
+)
 logger = logging.getLogger(__name__)
 
 DEFAULT_CORS_ORIGINS = [
@@ -64,8 +71,13 @@ def create_app(
             async def _load_services() -> None:
                 loaded_store: RestaurantStore | None = None
                 loaded_recommender: Recommender | None = None
+                logger.info("Background init: loading restaurant store…")
                 try:
                     loaded_store = await asyncio.to_thread(RestaurantStore)
+                    logger.info(
+                        "Background init: store ready (%s restaurants)",
+                        len(loaded_store) if loaded_store is not None else 0,
+                    )
                 except Exception:
                     logger.exception("Failed to load restaurant store")
                 if loaded_store is not None:
@@ -73,10 +85,16 @@ def create_app(
                         loaded_recommender = await asyncio.to_thread(
                             Recommender, store=loaded_store
                         )
+                        logger.info("Background init: recommender ready")
                     except Exception:
                         logger.exception("Failed to initialize recommender")
                 app.state.store = loaded_store
                 app.state.recommender = loaded_recommender
+                if loaded_store is None:
+                    logger.error(
+                        "Background init finished without a store; "
+                        "/locations and /recommendations will return 503"
+                    )
 
             init_task = asyncio.create_task(_load_services())
             app.state.init_task = init_task

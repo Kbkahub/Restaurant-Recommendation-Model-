@@ -113,7 +113,7 @@ Recommended Railway settings:
 | Setting | Value |
 |---------|--------|
 | Start command | `uvicorn src.api.app:app --host 0.0.0.0 --port $PORT` |
-| Health check path | `/health` |
+| Health check path | `/health` (liveness — HTTP 200 even while data is still loading) |
 | Restart policy | On failure |
 
 Optional `Procfile` at repo root (if you want it checked into git later):

@@ -24,6 +24,8 @@ FALLBACK_DATASET_NAMES = (
 DEFAULT_CACHE_PATH = PROJECT_ROOT / "data" / "processed" / "restaurants.parquet"
 MAX_DOWNLOAD_ATTEMPTS = 3
 INITIAL_BACKOFF_SECONDS = 2.0
+# Cap each HF attempt so Railway startup cannot hang forever on a stuck download.
+DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS = float(os.getenv("HF_DOWNLOAD_TIMEOUT_SECONDS", "120"))
 # Tiny caches are the sample fixture, not the Zomato catalog.
 MIN_PRODUCTION_ROWS = 100
 
@@ -49,6 +51,24 @@ def _is_undersized_cache(df: pd.DataFrame) -> bool:
     return df.empty or len(df) < MIN_PRODUCTION_ROWS
 
 
+def _load_dataset_frame(name: str) -> pd.DataFrame:
+    """Download one Hugging Face dataset id and return it as a DataFrame."""
+    from datasets import load_dataset
+
+    dataset = load_dataset(name)
+    # Prefer 'train' split; otherwise take the first available split.
+    if hasattr(dataset, "keys"):
+        split_name = "train" if "train" in dataset else next(iter(dataset.keys()))
+        split = dataset[split_name]
+    else:
+        split = dataset
+
+    frame = split.to_pandas()
+    if frame.empty:
+        raise ValueError(f"Dataset '{name}' returned zero rows.")
+    return frame
+
+
 def download_dataset(dataset_name: str | None = None) -> pd.DataFrame:
     """
     Download the Zomato dataset from Hugging Face with exponential backoff.
@@ -57,7 +77,7 @@ def download_dataset(dataset_name: str | None = None) -> pd.DataFrame:
         RuntimeError: if all download attempts fail.
         ValueError: if the downloaded split is empty.
     """
-    from datasets import load_dataset
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
 
     names = [_resolve_dataset_name(dataset_name)]
     for fallback in FALLBACK_DATASET_NAMES:
@@ -70,24 +90,27 @@ def download_dataset(dataset_name: str | None = None) -> pd.DataFrame:
         for attempt in range(1, MAX_DOWNLOAD_ATTEMPTS + 1):
             try:
                 logger.info(
-                    "Downloading dataset %s (attempt %s/%s)",
+                    "Downloading dataset %s (attempt %s/%s, timeout=%.0fs)",
                     name,
                     attempt,
                     MAX_DOWNLOAD_ATTEMPTS,
+                    DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS,
                 )
-                dataset = load_dataset(name)
-                # Prefer 'train' split; otherwise take the first available split.
-                if hasattr(dataset, "keys"):
-                    split_name = "train" if "train" in dataset else next(iter(dataset.keys()))
-                    split = dataset[split_name]
-                else:
-                    split = dataset
-
-                frame = split.to_pandas()
-                if frame.empty:
-                    raise ValueError(f"Dataset '{name}' returned zero rows.")
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    future = pool.submit(_load_dataset_frame, name)
+                    frame = future.result(timeout=DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS)
                 logger.info("Downloaded %s rows and %s columns", len(frame), len(frame.columns))
                 return frame
+            except FuturesTimeout:
+                last_error = TimeoutError(
+                    f"Timed out after {DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS:.0f}s downloading '{name}'"
+                )
+                logger.warning("%s", last_error)
+                if attempt == MAX_DOWNLOAD_ATTEMPTS:
+                    break
+                delay = INITIAL_BACKOFF_SECONDS * (2 ** (attempt - 1))
+                logger.warning("Retrying in %.1fs...", delay)
+                time.sleep(delay)
             except Exception as exc:  # noqa: BLE001 — retry any download/network failure
                 last_error = exc
                 if attempt == MAX_DOWNLOAD_ATTEMPTS:
