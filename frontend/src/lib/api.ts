@@ -2,18 +2,6 @@ import type { HealthResponse, RecommendationResponse, UserPreferences } from "..
 
 const DEFAULT_BASE = "http://localhost:8000";
 
-function apiBase(): string {
-  const raw = import.meta.env.VITE_API_BASE_URL;
-  // Empty string: same-origin (Vite dev proxy). Unset: default to local API.
-  if (raw === "") {
-    return "";
-  }
-  if (raw === undefined) {
-    return DEFAULT_BASE;
-  }
-  return raw.replace(/\/$/, "");
-}
-
 export class ApiError extends Error {
   status: number;
 
@@ -22,6 +10,33 @@ export class ApiError extends Error {
     this.name = "ApiError";
     this.status = status;
   }
+}
+
+function apiBase(): string {
+  const raw = import.meta.env.VITE_API_BASE_URL;
+  // Empty string: same-origin (Vite dev proxy only).
+  if (raw === "") {
+    return "";
+  }
+  if (typeof raw === "string" && raw.trim()) {
+    return raw.trim().replace(/\/$/, "");
+  }
+  // Unset: local default in dev; production must set VITE_API_BASE_URL on Vercel.
+  if (import.meta.env.PROD) {
+    return "";
+  }
+  return DEFAULT_BASE;
+}
+
+function resolveUrl(path: string): string {
+  const base = apiBase();
+  if (import.meta.env.PROD && !base) {
+    throw new ApiError(
+      "API URL is not configured. On Vercel set VITE_API_BASE_URL to your Railway HTTPS URL, then Redeploy.",
+      0,
+    );
+  }
+  return `${base}${path}`;
 }
 
 function detailMessage(body: unknown, fallback: string): string {
@@ -48,9 +63,10 @@ function detailMessage(body: unknown, fallback: string): string {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const url = resolveUrl(path);
   let response: Response;
   try {
-    response = await fetch(`${apiBase()}${path}`, {
+    response = await fetch(url, {
       ...init,
       headers: {
         Accept: "application/json",
@@ -59,8 +75,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       },
     });
   } catch {
+    const target = apiBase() || "(same origin)";
     const message = import.meta.env.PROD
-      ? "Cannot reach the recommendation API. Please try again shortly."
+      ? `Cannot reach the recommendation API at ${target}. Check VITE_API_BASE_URL, Railway is online, and CORS_ORIGINS includes your Vercel domain.`
       : "Cannot reach the API. In a second terminal run: uvicorn src.api.app:app --reload --port 8000";
     throw new ApiError(message, 0);
   }
