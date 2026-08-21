@@ -74,12 +74,14 @@ def test_health_ok(client: TestClient):
     assert "GROQ_API_KEY" not in str(body)
 
 
-def test_root_points_to_web_app(client: TestClient):
+def test_root_api_index(client: TestClient):
     response = client.get("/")
     assert response.status_code == 200
     body = response.json()
-    assert "5173" in body["web_app"]
+    assert body["service"] == "Table & Taste API"
     assert body["health"] == "/health"
+    assert body["docs"] == "/docs"
+    assert "web_app" not in body
 
 
 def test_locations_and_cuisines(client: TestClient):
@@ -228,6 +230,23 @@ def test_cors_allows_vite_origin(client: TestClient):
     response = client.get("/health", headers={"Origin": VITE_ORIGIN})
     assert response.status_code == 200
     assert response.headers.get("access-control-allow-origin") == VITE_ORIGIN
+
+
+def test_cors_allows_vercel_wildcard_origin(
+    sample_store: RestaurantStore, mock_recommender: MagicMock
+):
+    application = create_app(
+        store=sample_store,
+        recommender=mock_recommender,
+        cors_origins=["https://table-and-taste.vercel.app"],
+        cors_origin_regex=r"^https://.*\.vercel\.app$",
+        auto_init=False,
+    )
+    with TestClient(application) as test_client:
+        preview = "https://table-and-taste-git-main-team.vercel.app"
+        response = test_client.get("/health", headers={"Origin": preview})
+        assert response.status_code == 200
+        assert response.headers.get("access-control-allow-origin") == preview
 
 
 def test_openapi_available(client: TestClient):

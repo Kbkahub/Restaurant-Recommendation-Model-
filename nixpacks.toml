@@ -1,0 +1,8 @@
+# Force Python only — ignore frontend/package.json so Railway does not install Node.
+providers = ["python"]
+
+[phases.setup]
+nixPkgs = ["python311"]
+
+[start]
+cmd = "uvicorn src.api.app:app --host 0.0.0.0 --port $PORT"

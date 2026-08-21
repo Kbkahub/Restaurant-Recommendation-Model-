@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -22,14 +23,19 @@ DEFAULT_CORS_ORIGINS = [
 ]
 
 
-def _cors_origins() -> list[str]:
+def _cors_config() -> tuple[list[str], str | None]:
+    """Return ``(exact_origins, origin_regex)`` for CORSMiddleware."""
     try:
         from src.config import get_settings
 
-        origins = get_settings().cors_origin_list()
-        return origins or DEFAULT_CORS_ORIGINS
+        settings = get_settings()
+        exact = settings.cors_origin_list()
+        regex = settings.cors_origin_regex()
+        if not exact and not regex:
+            return DEFAULT_CORS_ORIGINS, None
+        return exact, regex
     except Exception:
-        return DEFAULT_CORS_ORIGINS
+        return DEFAULT_CORS_ORIGINS, None
 
 
 def create_app(
@@ -37,35 +43,57 @@ def create_app(
     store: RestaurantStore | None = None,
     recommender: Recommender | None = None,
     cors_origins: list[str] | None = None,
+    cors_origin_regex: str | None = None,
     auto_init: bool = True,
 ) -> FastAPI:
     """
     Build the FastAPI app.
 
-    Production: ``create_app()`` loads the restaurant store and Groq client on startup.
-    Tests: pass ``store`` / ``recommender`` and ``auto_init=False`` to skip disk and Groq.
+    Production: ``create_app()`` loads the restaurant store and Groq client on startup
+    in a background task so the process can bind to ``PORT`` quickly (Railway health
+    checks). Tests: pass ``store`` / ``recommender`` and ``auto_init=False``.
     """
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        init_task: asyncio.Task[None] | None = None
         if auto_init:
-            loaded_store: RestaurantStore | None = None
-            loaded_recommender: Recommender | None = None
-            try:
-                loaded_store = RestaurantStore()
-            except Exception:
-                logger.exception("Failed to load restaurant store")
-            if loaded_store is not None:
+            app.state.store = None
+            app.state.recommender = None
+
+            async def _load_services() -> None:
+                loaded_store: RestaurantStore | None = None
+                loaded_recommender: Recommender | None = None
                 try:
-                    loaded_recommender = Recommender(store=loaded_store)
+                    loaded_store = await asyncio.to_thread(RestaurantStore)
                 except Exception:
-                    logger.exception("Failed to initialize recommender")
-            app.state.store = loaded_store
-            app.state.recommender = loaded_recommender
+                    logger.exception("Failed to load restaurant store")
+                if loaded_store is not None:
+                    try:
+                        loaded_recommender = await asyncio.to_thread(
+                            Recommender, store=loaded_store
+                        )
+                    except Exception:
+                        logger.exception("Failed to initialize recommender")
+                app.state.store = loaded_store
+                app.state.recommender = loaded_recommender
+
+            init_task = asyncio.create_task(_load_services())
+            app.state.init_task = init_task
         else:
             app.state.store = store
             app.state.recommender = recommender
-        yield
+            app.state.init_task = None
+
+        try:
+            yield
+        finally:
+            if init_task is not None and not init_task.done():
+                init_task.cancel()
+                try:
+                    await init_task
+                except asyncio.CancelledError:
+                    pass
 
     application = FastAPI(
         title="Restaurant Recommendation API",
@@ -77,10 +105,16 @@ def create_app(
         lifespan=lifespan,
     )
 
-    origins = cors_origins if cors_origins is not None else _cors_origins()
+    if cors_origins is not None:
+        origins = cors_origins
+        origin_regex = cors_origin_regex
+    else:
+        origins, origin_regex = _cors_config()
+
     application.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
+        allow_origin_regex=origin_regex,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

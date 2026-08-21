@@ -1,5 +1,6 @@
 """Tests for application configuration."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -91,3 +92,21 @@ def test_cors_origins_parsed(monkeypatch):
         "http://localhost:5173",
         "https://example.com",
     ]
+    assert loaded.cors_origin_regex() is None
+
+
+def test_cors_wildcard_origins_become_regex(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv(
+        "CORS_ORIGINS",
+        "https://app.vercel.app,https://*.vercel.app,https://preview-*.vercel.app",
+    )
+
+    loaded = Settings()
+
+    assert loaded.cors_origin_list() == ["https://app.vercel.app"]
+    regex = loaded.cors_origin_regex()
+    assert regex is not None
+    assert re.search(regex, "https://foo.vercel.app")
+    assert re.search(regex, "https://preview-abc.vercel.app")
+    assert not re.search(regex, "https://evil.example.com")

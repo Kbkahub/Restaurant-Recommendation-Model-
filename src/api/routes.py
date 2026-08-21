@@ -22,9 +22,11 @@ def root() -> dict[str, str]:
     """Avoid a confusing 404 if someone opens the API port in a browser."""
     return {
         "service": "Table & Taste API",
-        "web_app": "http://localhost:5173",
         "docs": "/docs",
         "health": "/health",
+        "locations": "/locations",
+        "cuisines": "/cuisines",
+        "recommendations": "/recommendations",
     }
 
 

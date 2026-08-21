@@ -154,3 +154,20 @@ python -m src.main recommend --location Bangalore --budget medium --cuisine Ital
 ```bash
 pytest tests/ -v
 ```
+
+## Deploy (Railway + Vercel)
+
+Production layout: FastAPI on Railway, React SPA on Vercel. Config checked into the repo:
+
+| File | Purpose |
+|------|---------|
+| `Procfile` / `railway.toml` / `nixpacks.toml` | Railway start command, health check, Python-only build |
+| `frontend/vercel.json` | Vercel Vite build + SPA rewrites |
+| `.python-version` | Python 3.11 |
+
+Set secrets in the dashboards (not in git):
+
+- Railway: `GROQ_API_KEY`, `CORS_ORIGINS=https://your-app.vercel.app,https://*.vercel.app`
+- Vercel: `VITE_API_BASE_URL=https://your-api.up.railway.app`
+
+Full steps: [`docs/deployment-plan.md`](docs/deployment-plan.md).

@@ -1,5 +1,8 @@
 """Application configuration loaded from environment variables and `.env`."""
 
+from __future__ import annotations
+
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -7,6 +10,14 @@ from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _wildcard_origin_to_regex(pattern: str) -> str:
+    """Convert an origin pattern with ``*`` wildcards into a full-match regex."""
+    parts: list[str] = []
+    for chunk in pattern.split("*"):
+        parts.append(re.escape(chunk))
+    return "^" + ".*".join(parts) + "$"
 
 
 class Settings(BaseSettings):
@@ -41,12 +52,30 @@ class Settings(BaseSettings):
     cors_origins: str = Field(
         default="http://localhost:5173,http://127.0.0.1:5173",
         validation_alias="CORS_ORIGINS",
-        description="Comma-separated browser origins allowed to call the API",
+        description=(
+            "Comma-separated browser origins allowed to call the API. "
+            "Supports wildcards for Vercel previews, e.g. https://*.vercel.app"
+        ),
     )
 
     def cors_origin_list(self) -> list[str]:
-        """Parse CORS_ORIGINS into a list of origin URLs."""
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        """Parse CORS_ORIGINS into exact origin URLs (entries without ``*``)."""
+        return [
+            origin.strip()
+            for origin in self.cors_origins.split(",")
+            if origin.strip() and "*" not in origin.strip()
+        ]
+
+    def cors_origin_regex(self) -> str | None:
+        """Build an ``allow_origin_regex`` from wildcard entries in CORS_ORIGINS."""
+        patterns = [
+            _wildcard_origin_to_regex(origin.strip())
+            for origin in self.cors_origins.split(",")
+            if origin.strip() and "*" in origin.strip()
+        ]
+        if not patterns:
+            return None
+        return "|".join(f"(?:{pattern})" for pattern in patterns)
 
     @field_validator("groq_api_key", mode="before")
     @classmethod

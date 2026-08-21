@@ -59,10 +59,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       },
     });
   } catch {
-    throw new ApiError(
-      "Cannot reach the API. In a second terminal run: uvicorn src.api.app:app --reload --port 8000",
-      0,
-    );
+    const message = import.meta.env.PROD
+      ? "Cannot reach the recommendation API. Please try again shortly."
+      : "Cannot reach the API. In a second terminal run: uvicorn src.api.app:app --reload --port 8000";
+    throw new ApiError(message, 0);
   }
 
   const text = await response.text();
